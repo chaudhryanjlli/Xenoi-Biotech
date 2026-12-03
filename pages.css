@@ -3475,3 +3475,36 @@ textarea.qf-in {
   opacity: .45;
   cursor: not-allowed;
 }
+.px-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+}
+body.inner .px-btn-sm,
+body.inner .programme-card .btn.px-btn-sm {
+  font-size: 14px;
+  padding: 9px 20px;
+  height: auto;
+  min-height: 0;
+  width: auto;
+  line-height: 1.2;
+  flex: 0 0 auto;
+}
+body.inner .btn.px-btn-sm:has(.btn-icon),
+body.inner .btn-light.px-btn-sm:has(.btn-icon),
+body.inner .programme-card .btn.px-btn-sm:has(.btn-icon) {
+  padding: 6px 6px 6px 18px;
+  height: auto;
+  min-height: 0;
+  gap: 10px;
+}
+body.inner .px-btn-sm .btn-icon {
+  width: 26px;
+  height: 26px;
+}
+.batch-list li,
+.enquiry-note {
+  text-wrap: pretty;
+}

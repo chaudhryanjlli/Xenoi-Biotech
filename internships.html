@@ -38,7 +38,7 @@
     <meta name="view-transition" content="same-origin">
     <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css?v=20261119">
-    <link rel="stylesheet" href="pages.css?v=20261205">
+    <link rel="stylesheet" href="pages.css?v=20261207">
     <link rel="preload" as="image" href="bg/inner-desktop.webp" media="(min-width: 901px)">
     <link rel="preload" as="image" href="bg/inner-mobile.webp" media="(max-width: 900px)">
 
@@ -253,7 +253,7 @@
             <a class="rtx-pill" href="research-track.html"><span class="rtx-pill-tag">NEW</span><span>6-month Research Track: submission-ready manuscript →</span></a>
         </div>
 
-        <p class="px-note" role="note"><strong>Winter School batches:</strong> The first batch starts on 14 December 2026. The next batch starts on 5 January 2027. <span class="px-count" data-ws-count="batch"></span></p>
+        <p class="px-note" role="note"><strong>Winter School batch:</strong> <span data-ws-batch>The batch starts on 14 December 2026.</span> <span class="px-count" data-ws-count="batch"></span></p>
 
         <section class="rtx-card" aria-labelledby="rtx-title">
   <div class="rtx-main">
@@ -265,8 +265,10 @@
   <div class="rtx-actions">
     <p class="px-price px-sm" style="justify-content: center; margin: 0 0 2px;"><s class="px-old">₹10,000</s><span class="px-amt">₹5,999</span><span class="px-per">per month</span></p>
     <span class="px-offer" style="justify-content: center; text-align: center;"><span class="px-badge">Winter School discount</span><span class="px-end">Discount ends 13 December 2026</span><span class="px-count" data-ws-count="discount"></span></span>
-    <a class="rtx-btn rtx-btn-primary" href="research-track.html">See the Research Track</a>
-    <a class="rtx-btn rtx-btn-outline" href="quote.html?programme=research-track">Register now</a>
+    <div class="px-btn-row" style="justify-content: center;">
+      <a class="rtx-btn rtx-btn-primary px-btn-sm" href="research-track.html">See the Research Track</a>
+      <a class="rtx-btn rtx-btn-outline px-btn-sm" href="quote.html?programme=research-track">Register now</a>
+    </div>
   </div>
 </section>
 
@@ -292,7 +294,7 @@
                         </div>
                         <p class="px-price px-sm"><span class="px-amt">₹2,300</span><span class="px-per">per month</span></p>
                     </div>
-                    <a href="quote.html?programme=foundation" class="btn btn-light" style="width: 100%;">
+                    <a href="quote.html?programme=foundation" class="btn btn-light px-btn-sm" style="align-self: flex-start;">
                         <span class="btn-text">Register now</span>
                         <span class="btn-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
                     </a>
@@ -317,7 +319,7 @@
                         </div>
                         <p class="px-price px-sm"><span class="px-amt">₹2,300</span><span class="px-per">per month</span></p>
                     </div>
-                    <a href="quote.html?programme=applied" class="btn btn-light" style="width: 100%;">
+                    <a href="quote.html?programme=applied" class="btn btn-light px-btn-sm" style="align-self: flex-start;">
                         <span class="btn-text">Register now</span>
                         <span class="btn-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
                     </a>
@@ -342,7 +344,7 @@
                         </div>
                         <p class="px-price px-sm"><span class="px-amt">₹3,200</span><span class="px-per">per month</span></p>
                     </div>
-                    <a href="quote.html?programme=capstone" class="btn btn-light" style="width: 100%;">
+                    <a href="quote.html?programme=capstone" class="btn btn-light px-btn-sm" style="align-self: flex-start;">
                         <span class="btn-text">Register now</span>
                         <span class="btn-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
                     </a>
@@ -496,8 +498,8 @@
             </p>
             <ol class="steps-list" style="margin-top: 24px;">
                 <li class="step-item">
-                    <strong style="color: var(--text-color, #f4fdfb); font-size: 1.1rem; display: block; margin-bottom: 4px;">Submit application enquiry</strong>
-                    <span style="color: rgba(244, 253, 251, 0.85); line-height: 1.6;">Fill out our online <a href="quote.html?service=other" class="inline-link">enquiry form</a> indicating your academic background, preferred duration (4, 8, or 12 weeks), and track of interest.</span>
+                    <strong style="color: var(--text-color, #f4fdfb); font-size: 1.1rem; display: block; margin-bottom: 4px;">Register online</strong>
+                    <span style="color: rgba(244, 253, 251, 0.85); line-height: 1.6;">Choose your programme above, click Register now, select your country and pay the fee on the registration page.</span>
                 </li>
                 <li class="step-item">
                     <strong style="color: var(--text-color, #f4fdfb); font-size: 1.1rem; display: block; margin-bottom: 4px;">Short consultation call</strong>
@@ -508,8 +510,8 @@
                     <span style="color: rgba(244, 253, 251, 0.85); line-height: 1.6;">You receive an official internship offer letter specifying your curriculum milestones, project scope, and batch schedule for college approval.</span>
                 </li>
                 <li class="step-item">
-                    <strong style="color: var(--text-color, #f4fdfb); font-size: 1.1rem; display: block; margin-bottom: 4px;">Payment &amp; workspace onboarding</strong>
-                    <span style="color: rgba(244, 253, 251, 0.85); line-height: 1.6;">Confirm your seat, complete payment, and receive your workspace credentials, dataset access, and introductory orientation materials.</span>
+                    <strong style="color: var(--text-color, #f4fdfb); font-size: 1.1rem; display: block; margin-bottom: 4px;">Workspace onboarding</strong>
+                    <span style="color: rgba(244, 253, 251, 0.85); line-height: 1.6;">Receive your workspace credentials, dataset access and introductory orientation materials before your batch starts.</span>
                 </li>
             </ol>
         </section>
@@ -689,6 +691,6 @@
 
     <script src="script.js?v=20261111"></script>
     <script src="ui.js?v=20261111"></script>
-    <script src="winter-countdown.js?v=20261206" defer></script>
+    <script src="winter-countdown.js?v=20261207" defer></script>
 </body>
 </html>

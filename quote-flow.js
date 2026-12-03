@@ -11,7 +11,6 @@ const PAYMENT_INTL_FEE_TEXT = "";
 const PAY = window.XB_PAY || {}; // Payment config loaded from payment-config.js
 const PAY_PROGRAMMES = PAY.programmes || {}; // Per-programme payment URLs and fee labels
 const MEETING_BLOCK_FOR = { 'workshop': false, 'training': false, 'research-training': false, 'data-analysis': true, 'other': true }; // Controls whether "When can we talk?" renders per service
-const WS_BATCH_TEXT = "The first batch starts on 14 December 2026. The next batch starts on 5 January 2027."; // Winter School batch schedule notice
 
 (function () {
     'use strict';
@@ -668,13 +667,12 @@ const WS_BATCH_TEXT = "The first batch starts on 14 December 2026. The next batc
             }
             const amt = prog.slug === 'capstone' ? '₹3,200' : '₹2,300';
             const monthlyNote = prog.monthly
-                ? `<p class="qf-note">Pay the first month's fee now to register. Our team will send a fresh payment link each month after that.</p>`
+                ? `<p class="qf-note">Pay the first month's fee now to&nbsp;register.</p>`
                 : '';
             return `
                 <div class="qf-fee" id="qf-step2-fee-box">
                     <div class="qf-price">${amt}<small>per month</small></div>
                     ${monthlyNote}
-                    <p class="qf-note">Winter School batches: ${WS_BATCH_TEXT}</p>
                 </div>
             `;
         }
@@ -688,8 +686,7 @@ const WS_BATCH_TEXT = "The first batch starts on 14 December 2026. The next batc
                 <div class="qf-fee" id="qf-step2-fee-box">
                     ${priceHtml}
                     <div class="qf-reg">+ ₹1,000 one-time registration fee, payable now</div>
-                    <p class="qf-note">The registration fee is a one-time charge on top of the monthly fee. Our team will contact you after registration with the next steps and will send a fresh payment link for each month's fee.</p>
-                    <p class="qf-note">Winter School batches: ${WS_BATCH_TEXT}</p>
+                    <p class="qf-note">The registration fee is a one-time charge on top of the monthly fee. Our team will contact you after registration with the next&nbsp;steps.</p>
                 </div>
             `;
         }

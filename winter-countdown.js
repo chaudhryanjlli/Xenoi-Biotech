@@ -28,14 +28,19 @@
     var n;
     if (now < BATCH1_START) {
       n = istDay(BATCH1_START) - istDay(now);
-      if (n <= 1) { return "First batch starts tomorrow"; }
-      return "First batch starts in " + n + " days";
+      if (n <= 1) { return "Batch starts tomorrow"; }
+      return "Batch starts in " + n + " days";
     }
     if (now < BATCH2_START) {
       n = istDay(BATCH2_START) - istDay(now);
       if (n <= 1) { return "Next batch starts tomorrow"; }
       return "Next batch starts in " + n + " days";
     }
+    return "";
+  }
+  function batchSentence(now) {
+    if (now < BATCH1_START) { return "The batch starts on 14 December 2026."; }
+    if (now < BATCH2_START) { return "The next batch starts on 5 January 2027."; }
     return "";
   }
   window.XB_OFFER = {
@@ -52,6 +57,10 @@
       var kind = nodes[i].getAttribute("data-ws-count");
       nodes[i].textContent = kind === "discount" ? discountText(now, w) : (kind === "batch" ? batchText(now) : "");
     }
+    nodes = document.querySelectorAll("[data-ws-batch]");
+    for (i = 0; i < nodes.length; i++) { nodes[i].textContent = batchSentence(now); }
+    nodes = document.querySelectorAll('[data-ws-show-from="batch1"]');
+    for (i = 0; i < nodes.length; i++) { show(nodes[i], now >= BATCH1_START); }
     nodes = document.querySelectorAll(".px-offer");
     for (i = 0; i < nodes.length; i++) {
       show(nodes[i], !!w);

@@ -6,10 +6,10 @@
    intlUrl / intlParam / intlFeeText = optional link and fee text for visitors outside India. Empty = they see a contact message. */
 window.XB_PAY = {
   programmes: {
-    workshop:   { payText: "₹4,100", payTextNormal: "₹5,999", url: "", urlNormal: "https://pages.razorpay.com/pl_U4QgQ6vQVhkEs3/view", param: "workshop_name", intlUrl: "", intlParam: "", intlFeeText: "" },
-    foundation: { payText: "₹2,300", url: "", param: "programme_name", intlUrl: "", intlParam: "", intlFeeText: "" },
-    applied:    { payText: "₹2,300", url: "", param: "programme_name", intlUrl: "", intlParam: "", intlFeeText: "" },
-    capstone:   { payText: "₹3,200", url: "", param: "programme_name", intlUrl: "", intlParam: "", intlFeeText: "" },
-    research:   { payText: "₹1,000", url: "", param: "programme_name", intlUrl: "", intlParam: "", intlFeeText: "" }
+    workshop:   { payText: "₹4,100", payTextNormal: "₹5,999", url: "https://pages.razorpay.com/xenoi", urlNormal: "https://pages.razorpay.com/pl_U4QgQ6vQVhkEs3/view", param: "workshop_name", intlUrl: "", intlParam: "", intlFeeText: "" },
+    foundation: { payText: "₹2,300", url: "https://pages.razorpay.com/pl_U7TOGw1teog9kT/view", param: "programme_name", intlUrl: "", intlParam: "", intlFeeText: "" },
+    applied:    { payText: "₹2,300", url: "https://pages.razorpay.com/pl_U7TOGw1teog9kT/view", param: "programme_name", intlUrl: "", intlParam: "", intlFeeText: "" },
+    capstone:   { payText: "₹3,200", url: "https://pages.razorpay.com/pl_U7TZheBUrvlyYW/view", param: "programme_name", intlUrl: "", intlParam: "", intlFeeText: "" },
+    research:   { payText: "₹1,000", url: "https://pages.razorpay.com/pl_U7TJN4WSGCcHBM/view", param: "programme_name", intlUrl: "", intlParam: "", intlFeeText: "" }
   }
 };
