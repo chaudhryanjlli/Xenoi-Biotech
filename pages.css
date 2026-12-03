@@ -3389,3 +3389,89 @@ textarea.qf-in {
     transform: none;
   }
 }
+
+.px-old {
+  text-decoration: line-through;
+  opacity: .65;
+  font-weight: 400;
+  font-size: .8em;
+  margin-right: 8px;
+}
+.px-offer {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 6px;
+  max-width: 100%;
+}
+.px-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--accent, #2de0b0);
+  border-radius: 999px;
+  color: var(--accent, #2de0b0);
+  font: 700 11px/1.4 'Fira Code', Consolas, "Courier New", monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.px-end {
+  font-size: .85em;
+  opacity: .9;
+}
+.px-count::before {
+  content: "· ";
+}
+.px-count:empty {
+  display: none;
+}
+.px-note .px-count {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.px-note .px-count::before {
+  content: none;
+}
+
+.qf-old {
+  text-decoration: line-through;
+  color: var(--qf-mut);
+  font-size: 20px;
+  font-weight: 400;
+  margin-right: 8px;
+}
+.qf-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 8px;
+  max-width: 100%;
+}
+.qf-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--qf-acc);
+  border-radius: 999px;
+  color: var(--qf-acc);
+  font: 700 11px/1.4 'Fira Code', Consolas, "Courier New", monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.qf-end {
+  font-size: 13px;
+  color: var(--qf-mut);
+}
+.qf-reg {
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--qf-acc);
+}
+.qf-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}

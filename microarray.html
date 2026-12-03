@@ -37,7 +37,7 @@
     <meta name="view-transition" content="same-origin">
     <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css?v=20261119">
-    <link rel="stylesheet" href="pages.css?v=20261119">
+    <link rel="stylesheet" href="pages.css?v=20261205">
     <link rel="preload" as="image" href="bg/inner-desktop.webp" media="(min-width: 901px)">
     <link rel="preload" as="image" href="bg/inner-mobile.webp" media="(max-width: 900px)">
 
@@ -157,7 +157,7 @@
                     "name": "What are the fees, dates, and enrollment details?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Fee and batch details are shared when you send an enquiry through our contact page."
+                        "text": "Fee details are shown when you register online, and batch details are sent by email after registration."
                     }
                 }
             ]
@@ -233,13 +233,13 @@
             <ul class="batch-list">
                 <!-- OWNER-TODO: batch start date: <li><strong>Starts:</strong> [[OWNER: date]]</li> -->
                 <li><strong>Duration:</strong> 30 days, 6 modules, online</li>
-                <li><strong>Fee:</strong> <strong>₹5,999</strong> per workshop. Batch details are shared on enquiry.</li>
+                <li><strong>Fee:</strong> <s class="px-old">₹5,999</s> <strong>₹4,100</strong> per workshop. Batch details are shared by email after registration.<br><span class="px-offer"><span class="px-badge">Winter School discount</span><span class="px-end">Discount ends 13 December 2026</span><span class="px-count" data-ws-count="discount"></span></span></li>
                 <!-- OWNER-TODO: seats per batch: <li><strong>Seats:</strong> [[OWNER: number]] per batch</li> -->
                 <!-- OWNER-TODO: instructor details: <li><strong>Instructor:</strong> [[OWNER: name, qualification]]</li> -->
                 <!-- OWNER-TODO: certificate criteria: <li><strong>Certificate:</strong> [[OWNER: yes/no and criteria]]</li> -->
                 <!-- OWNER-TODO: prerequisites: <li><strong>Prerequisites:</strong> [[OWNER: for example B.Sc. in life sciences; no coding needed]]</li> -->
             </ul>
-            <a href="quote.html?workshop=microarray" class="btn btn-light">Enrol now</a>
+            <a href="quote.html?workshop=microarray" class="btn btn-light">Register now</a>
         </section>
 
         <section class="workshop-about">
@@ -567,7 +567,7 @@
                         </span>
                     </summary>
                     <div style="padding: 0 24px 20px; color: rgba(244, 253, 251, 0.8); line-height: 1.6;">
-                        <p style="margin: 0;">Fee and batch details are shared when you send an enquiry through our contact page.</p>
+                        <p style="margin: 0;">Fee details are shown when you register online, and batch details are sent by email after registration.</p>
                     </div>
                 </details>
             </div>
@@ -577,8 +577,8 @@
 
         <section class="workshop-enquiry-section">
             <h2 class="section-title">Fees, dates and batches</h2>
-            <p class="enquiry-note">Fee and batch details are shared on enquiry. Batch dates and onboarding materials are shared upon enquiry.</p>
-            <a href="quote.html?workshop=microarray" class="btn btn-light">Enquire about this workshop ↗</a>
+            <p class="enquiry-note">Fee details are shown when you register. Batch dates and onboarding materials are shared by email after registration.</p>
+            <a href="quote.html?workshop=microarray" class="btn btn-light">Register now ↗</a>
         </section>
     </main>
 
@@ -639,5 +639,6 @@
 
     <script src="script.js?v=20261111"></script>
     <script src="ui.js?v=20261111"></script>
+    <script src="winter-countdown.js?v=20261206" defer></script>
 </body>
 </html>

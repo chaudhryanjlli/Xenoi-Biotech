@@ -1,17 +1,17 @@
 const BOOKING_URL = "";
 const BOOKING_PREFILL = false;
 
-/* Workshop payment URLs
-   Leave PAYMENT_URL empty ("") to keep the original behaviour (3-step enquiry form submitting to Web3Forms).
-   When PAYMENT_URL starts with https://, clicking "Continue to payment" on the workshop fee box navigates
-   to this URL with the workshop name in the query parameter named below.
-   PAYMENT_URL_INTL is a map from workshop slug (e.g. "rna-seq-reference", "atac-seq", or "default")
-   to the PayGlocal payment link for attendees outside India. If empty, all visitors use PAYMENT_URL. */
+/* Legacy payment constants: no longer used, links now come from payment-config.js */
 const PAYMENT_URL = "https://pages.razorpay.com/pl_U4QgQ6vQVhkEs3/view";
 const PAYMENT_WORKSHOP_PARAM = "workshop_name";
 const PAYMENT_URL_INTL = {};
 const PAYMENT_INTL_WORKSHOP_PARAM = "";
 const PAYMENT_INTL_FEE_TEXT = "";
+
+const PAY = window.XB_PAY || {}; // Payment config loaded from payment-config.js
+const PAY_PROGRAMMES = PAY.programmes || {}; // Per-programme payment URLs and fee labels
+const MEETING_BLOCK_FOR = { 'workshop': false, 'training': false, 'research-training': false, 'data-analysis': true, 'other': true }; // Controls whether "When can we talk?" renders per service
+const WS_BATCH_TEXT = "The first batch starts on 14 December 2026. The next batch starts on 5 January 2027."; // Winter School batch schedule notice
 
 (function () {
     'use strict';
@@ -263,33 +263,70 @@ const PAYMENT_INTL_FEE_TEXT = "";
         return workshopValOrSlug;
     }
 
-    function isPaymentActive() {
-        return Boolean(PAYMENT_URL && PAYMENT_URL.startsWith('https://'));
+    function isHttps(u) {
+        return typeof u === 'string' && u.startsWith('https://');
     }
 
-    function getWorkshopIntlUrl(workshopText) {
-        if (!PAYMENT_URL_INTL || typeof PAYMENT_URL_INTL !== 'object') return '';
-        const slug = getWorkshopSlug(workshopText);
-        let intlUrl = (slug && PAYMENT_URL_INTL[slug]) ? PAYMENT_URL_INTL[slug] : (PAYMENT_URL_INTL['default'] || '');
-        if (typeof intlUrl === 'string' && intlUrl.startsWith('https://')) {
-            return intlUrl;
+    function isOfferActive() {
+        const OFFER = window.XB_OFFER;
+        return Boolean(OFFER && typeof OFFER.active === 'function' && OFFER.active());
+    }
+
+    function getOfferEndText() {
+        const OFFER = window.XB_OFFER;
+        return (OFFER && typeof OFFER.endText === 'function') ? OFFER.endText() : '';
+    }
+
+    const PROGRAMMES = [
+        { slug: 'foundation', key: 'foundation', label: 'Foundation Internship', price: '₹2,300 per month', monthly: false },
+        { slug: 'applied', key: 'applied', label: 'Applied Internship', price: '₹2,300 per month', monthly: true },
+        { slug: 'capstone', key: 'capstone', label: 'Capstone Internship', price: '₹3,200 per month', monthly: true }
+    ];
+
+    function getProgrammeObj(slug) {
+        if (!slug) return null;
+        return PROGRAMMES.find(p => p.slug === slug) || null;
+    }
+
+    function getPayKey() {
+        if (state.need === 'workshop') return 'workshop';
+        if (state.need === 'training') {
+            const prog = getProgrammeObj(state.programme);
+            return (prog && prog.key) ? prog.key : '';
         }
+        if (state.need === 'research-training') return 'research';
         return '';
     }
 
-    function isWorkshopPaymentPath() {
-        if (state.need !== 'workshop') return false;
-        if (!isPaymentActive()) return false;
-        if (state.country === 'IN') return true;
-        if (state.country && state.country !== 'IN') {
-            return Boolean(getWorkshopIntlUrl(state.workshop));
+    function getPayEntry() {
+        const key = getPayKey();
+        return (key && PAY_PROGRAMMES[key]) ? PAY_PROGRAMMES[key] : null;
+    }
+
+    function isIndiaVisitor() {
+        if (state.country) return state.country === 'IN';
+        return isIndianTimeZone;
+    }
+
+    function getIndiaPayUrl(entry) {
+        if (!entry) return '';
+        if (state.need === 'workshop') {
+            return isOfferActive() ? (entry.url || '') : (entry.urlNormal || '');
         }
-        if (!state.country) {
-            if (isIndianTimeZone) return true;
-            if (getWorkshopIntlUrl(state.workshop)) return true;
-            return false;
+        return entry.url || '';
+    }
+
+    function getRoute() {
+        if (!['workshop', 'training', 'research-training'].includes(state.need)) return 'ENQUIRY';
+        const entry = getPayEntry();
+        if (isIndiaVisitor()) {
+            if (state.need === 'workshop' && !state.workshop) return 'UNAVAILABLE';
+            if (state.need === 'training' && !state.programme) return 'UNAVAILABLE';
+            return isHttps(getIndiaPayUrl(entry)) ? 'PAY' : 'UNAVAILABLE';
         }
-        return false;
+        if (state.need === 'workshop' && !state.workshop) return 'UNAVAILABLE';
+        if (state.need === 'training' && !state.programme) return 'UNAVAILABLE';
+        return (entry && isHttps(entry.intlUrl)) ? 'PAY-INTL' : 'UNAVAILABLE';
     }
 
     function getCountryName(code) {
@@ -327,6 +364,7 @@ const PAYMENT_INTL_FEE_TEXT = "";
         step: 1,
         // Step 2 values
         workshop: '',
+        programme: '',
         country: '',
         feeAgree: false,
         // Step 3 values
@@ -336,7 +374,6 @@ const PAYMENT_INTL_FEE_TEXT = "";
         org: '',
         level: '',
         programming: '',
-        hours: '',
         dataType: '',
         samples: '',
         organism: '',
@@ -364,14 +401,7 @@ const PAYMENT_INTL_FEE_TEXT = "";
     isIndianTimeZone = (detectedTimeZone === 'Asia/Calcutta' || detectedTimeZone === 'Asia/Kolkata');
 
     function getTotalSteps() {
-        if (state.need === 'workshop') {
-            if (!isPaymentActive()) return 3;
-            return isWorkshopPaymentPath() ? 2 : 3;
-        }
-        if (state.need === 'data-analysis' || state.need === 'other') {
-            return 2;
-        }
-        return 3;
+        return 2;
     }
 
     function getTodayString() {
@@ -395,11 +425,34 @@ const PAYMENT_INTL_FEE_TEXT = "";
     function checkPrefill(form) {
         const params = new URLSearchParams(window.location.search);
         const workshopSlug = params.get('workshop');
+        const programmeParam = params.get('programme');
         const interestParam = params.get('interest');
         const serviceParam = params.get('service');
 
         const legacyService = form.querySelector('#service');
         const currentServiceVal = legacyService ? legacyService.value : '';
+
+        if (programmeParam) {
+            const progLower = programmeParam.toLowerCase().trim();
+            if (progLower === 'research-track') {
+                state.need = 'research-training';
+                state.step = 2;
+                return true;
+            }
+            if (progLower === 'customised') {
+                state.need = 'other';
+                state.step = 2;
+                state.otherTopic = 'Something else';
+                return true;
+            }
+            const progObj = getProgrammeObj(progLower);
+            if (progObj) {
+                state.need = 'training';
+                state.programme = progObj.slug;
+                state.step = 2;
+                return true;
+            }
+        }
 
         if (workshopSlug) {
             state.need = 'workshop';
@@ -421,8 +474,9 @@ const PAYMENT_INTL_FEE_TEXT = "";
                 state.step = 2;
                 return true;
             } else if (intLower === 'customised-internship') {
-                state.need = 'training';
+                state.need = 'other';
                 state.step = 2;
+                state.otherTopic = 'Something else';
                 return true;
             }
         }
@@ -439,8 +493,9 @@ const PAYMENT_INTL_FEE_TEXT = "";
                 state.step = 2;
                 return true;
             } else if (val === 'customised internship' || val === 'customised-internship') {
-                state.need = 'training';
+                state.need = 'other';
                 state.step = 2;
+                state.otherTopic = 'Something else';
                 return true;
             } else if (['wgs', 'wes', 'rna', 'meta', 'epi', 'pipeline', 'consulting'].includes(val)) {
                 state.need = 'data-analysis';
@@ -564,94 +619,170 @@ const PAYMENT_INTL_FEE_TEXT = "";
         }).join('');
     }
 
-    function renderWorkshopFeeBox() {
-        if (!isPaymentActive() || state.country === 'IN' || (!state.country && isIndianTimeZone)) {
+    function renderFeeBox() {
+        const route = getRoute();
+        const entry = getPayEntry();
+        const active = isOfferActive();
+        const endText = getOfferEndText();
+
+        if (!isIndiaVisitor()) {
+            if (entry && entry.intlFeeText) {
+                return `
+                    <div class="qf-fee" id="qf-step2-fee-box">
+                        <div class="qf-price">${escapeHtml(entry.intlFeeText)}</div>
+                        <p class="qf-note" style="margin-top:6px;">you pay in your own currency</p>
+                    </div>
+                `;
+            }
             return `
-                <div class="qf-fee" id="qf-workshop-fee-box">
+                <div class="qf-fee" id="qf-step2-fee-box">
+                    <div class="qf-feehead">Fee-based programme</div>
+                </div>
+            `;
+        }
+
+        if (state.need === 'workshop') {
+            if (active) {
+                return `
+                    <div class="qf-fee" id="qf-step2-fee-box">
+                        <div class="qf-price"><s class="qf-old">₹5,999</s> ₹4,100<small>per workshop</small></div>
+                        <div class="qf-offer"><span class="qf-chip">Winter School discount</span><span class="qf-end">Discount ends ${escapeHtml(endText)}</span></div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="qf-fee" id="qf-step2-fee-box">
                     <div class="qf-price">₹5,999<small>per workshop</small></div>
                 </div>
             `;
         }
 
-        const intlUrl = getWorkshopIntlUrl(state.workshop);
-        if (intlUrl) {
-            let priceHtml = '₹5,999<small>per workshop</small>';
-            let noteHtml = '';
-            if (PAYMENT_INTL_FEE_TEXT) {
-                priceHtml = escapeHtml(PAYMENT_INTL_FEE_TEXT);
-                noteHtml = '<p class="qf-note" style="margin-top:6px;">you pay in your own currency</p>';
-            } else {
-                noteHtml = '<p class="qf-note" style="margin-top:6px;">Shown in your own currency at checkout.</p>';
+        if (state.need === 'training') {
+            const prog = getProgrammeObj(state.programme);
+            if (!prog || !prog.price) {
+                return `
+                    <div class="qf-fee" id="qf-step2-fee-box">
+                        <div class="qf-feehead">Fee-based programme</div>
+                    </div>
+                `;
             }
+            const amt = prog.slug === 'capstone' ? '₹3,200' : '₹2,300';
+            const monthlyNote = prog.monthly
+                ? `<p class="qf-note">Pay the first month's fee now to register. Our team will send a fresh payment link each month after that.</p>`
+                : '';
             return `
-                <div class="qf-fee" id="qf-workshop-fee-box">
-                    <div class="qf-price">${priceHtml}</div>
-                    ${noteHtml}
+                <div class="qf-fee" id="qf-step2-fee-box">
+                    <div class="qf-price">${amt}<small>per month</small></div>
+                    ${monthlyNote}
+                    <p class="qf-note">Winter School batches: ${WS_BATCH_TEXT}</p>
                 </div>
             `;
         }
 
-        return `
-            <div class="qf-fee" id="qf-workshop-fee-box">
-                <div class="qf-feehead">Fee-based programme</div>
-                <p style="margin: 8px 0 0; color: var(--qf-mut); font-size: 14px; line-height: 1.55;">Our team will share the fee in your currency after your enquiry.</p>
-            </div>
-        `;
+        if (state.need === 'research-training') {
+            const priceHtml = active
+                ? `<div class="qf-price"><s class="qf-old">₹10,000</s> ₹5,999<small>per month</small></div>
+                   <div class="qf-offer"><span class="qf-chip">Winter School discount</span><span class="qf-end">Discount ends ${escapeHtml(endText)}</span></div>`
+                : `<div class="qf-price">₹10,000<small>per month</small></div>`;
+            return `
+                <div class="qf-fee" id="qf-step2-fee-box">
+                    ${priceHtml}
+                    <div class="qf-reg">+ ₹1,000 one-time registration fee, payable now</div>
+                    <p class="qf-note">The registration fee is a one-time charge on top of the monthly fee. Our team will contact you after registration with the next steps and will send a fresh payment link for each month's fee.</p>
+                    <p class="qf-note">Winter School batches: ${WS_BATCH_TEXT}</p>
+                </div>
+            `;
+        }
+
+        return '';
+    }
+
+    function renderUnavailMessage() {
+        const route = getRoute();
+        if (route !== 'UNAVAILABLE') {
+            return '<p class="qf-note" id="qf-unavail-msg" style="display:none; margin-top: 10px;"></p>';
+        }
+        if (isIndiaVisitor()) {
+            return '<p class="qf-note" id="qf-unavail-msg" style="margin-top: 10px;">Online payment for this programme is not available right now. Please write to <a href="mailto:explore@xenoibiotech.com" class="inline-link">explore@xenoibiotech.com</a> and we will help you register.</p>';
+        }
+        return '<p class="qf-note" id="qf-unavail-msg" style="margin-top: 10px;">Online payment from outside India is not available yet. Please write to <a href="mailto:explore@xenoibiotech.com" class="inline-link">explore@xenoibiotech.com</a> and we will help you register.</p>';
+    }
+
+    function renderRefundLine() {
+        return '<p class="qf-note" id="qf-refund-line" style="margin-top: 10px;">No refund after classes begin. See our <a href="terms.html#section-7" class="inline-link">fees and refund terms</a>.</p>';
+    }
+
+    function getStep2PrimaryButtonText() {
+        const entry = getPayEntry();
+        if (isIndiaVisitor()) {
+            if (state.need === 'workshop') {
+                const amt = isOfferActive()
+                    ? ((entry && entry.payText) ? entry.payText : '₹4,100')
+                    : ((entry && entry.payTextNormal) ? entry.payTextNormal : '₹5,999');
+                return `Pay ${amt} and register`;
+            }
+            if (entry && entry.payText) {
+                return `Pay ${entry.payText} and register`;
+            }
+            return 'Pay and register';
+        }
+        return 'Continue to payment';
     }
 
     function renderStep2() {
         const cfg = NEED_CONFIG[state.need] || { name: 'Programme' };
-        let middleHtml = '';
+        const countryNoteText = state.country ? `Paying from: ${escapeHtml(getCountryName(state.country))}` : '';
+        const countryHtml = `
+            <label class="qf-lab" for="qf-country">Which country are you paying from? *</label>
+            <select id="qf-country" class="qf-in" form="qf-noform">
+                <option value="">Select your country…</option>
+                <option value="IN"${state.country === 'IN' ? ' selected' : ''}>India</option>
+                ${renderCountryOptions(state.country)}
+            </select>
+            <div class="qf-err" id="qf-country-err" style="display:none">Please select your country.</div>
+            <div class="qf-tz" id="qf-country-note"${state.country ? '' : ' style="display:none"'}>${countryNoteText}</div>
+        `;
 
+        let selectHtml = '';
         if (state.need === 'workshop') {
-            let countryHtml = '';
-            if (isPaymentActive()) {
-                const countryNoteText = state.country ? `Paying from: ${escapeHtml(getCountryName(state.country))}` : '';
-                countryHtml = `
-                    <label class="qf-lab" for="qf-country">Which country are you paying from? *</label>
-                    <select id="qf-country" class="qf-in" form="qf-noform">
-                        <option value="">Select your country…</option>
-                        <option value="IN"${state.country === 'IN' ? ' selected' : ''}>India</option>
-                        ${renderCountryOptions(state.country)}
-                    </select>
-                    <div class="qf-err" id="qf-country-err" style="display:none">Please select your country.</div>
-                    <div class="qf-tz" id="qf-country-note"${state.country ? '' : ' style="display:none"'}>${countryNoteText}</div>
-                `;
-            }
-
             let optionsHtml = '<option value="">Select a workshop...</option>';
             const currentSelectedLabel = getWorkshopLabel(state.workshop);
             workshopOptions.forEach(opt => {
                 const sel = (state.workshop === opt.value || state.workshop === opt.text || currentSelectedLabel === opt.text) ? ' selected' : '';
                 optionsHtml += `<option value="${escapeHtml(opt.value)}"${sel}>${escapeHtml(opt.text)}</option>`;
             });
-
-            middleHtml = `
-                ${countryHtml}
-
+            selectHtml = `
                 <label class="qf-lab" for="qf-workshop-sel">WHICH WORKSHOP *</label>
                 <select id="qf-workshop-sel" class="qf-in" form="qf-noform">
                     ${optionsHtml}
                 </select>
                 <div class="qf-err" id="qf-workshop-err" style="display:none">Please select a workshop.</div>
-
-                ${renderWorkshopFeeBox()}
             `;
         } else if (state.need === 'training') {
-            middleHtml = `
-                <div class="qf-fee">
-                    <div class="qf-feehead">Fee-based programme</div>
-                </div>
-            `;
-        } else if (state.need === 'research-training') {
-            middleHtml = `
-                <div class="qf-fee">
-                    <div class="qf-price">₹10,000<small>per month</small></div>
-                </div>
+            let progOptionsHtml = '<option value="">Select a programme...</option>';
+            PROGRAMMES.forEach(p => {
+                const sel = state.programme === p.slug ? ' selected' : '';
+                progOptionsHtml += `<option value="${escapeHtml(p.slug)}"${sel}>${escapeHtml(p.label)}</option>`;
+            });
+            selectHtml = `
+                <label class="qf-lab" for="qf-programme-sel">WHICH PROGRAMME *</label>
+                <select id="qf-programme-sel" class="qf-in" form="qf-noform">
+                    ${progOptionsHtml}
+                </select>
+                <div class="qf-err" id="qf-programme-err" style="display:none">Please select a programme.</div>
             `;
         }
 
-        const primaryBtnText = (state.need === 'workshop' && isWorkshopPaymentPath()) ? 'Continue to payment' : 'Continue';
+        const middleHtml = `
+            ${countryHtml}
+            ${selectHtml}
+            ${renderFeeBox()}
+            ${renderUnavailMessage()}
+            ${renderRefundLine()}
+        `;
+
+        const primaryBtnText = getStep2PrimaryButtonText();
+        const isDisabled = getRoute() === 'UNAVAILABLE';
 
         return `
             <h2 class="qf-h" tabindex="-1">Before you continue</h2>
@@ -666,7 +797,7 @@ const PAYMENT_INTL_FEE_TEXT = "";
             <div class="qf-err" id="qf-fee-err" style="display:none">Please confirm to continue.</div>
 
             <div class="qf-actions">
-                <button type="button" class="qf-btn" id="qf-btn-step2">${primaryBtnText}</button>
+                <button type="button" class="qf-btn" id="qf-btn-step2"${isDisabled ? ' disabled' : ''}>${primaryBtnText}</button>
                 <button type="button" class="qf-btn-2" id="qf-btn-step2-back">Back</button>
             </div>
         `;
@@ -751,14 +882,6 @@ const PAYMENT_INTL_FEE_TEXT = "";
                     </div>
                 </div>
                 <div>
-                    <label class="qf-lab" for="qf-hours">HOW MANY HOURS PER WEEK CAN YOU DEDICATE? *</label>
-                    <select id="qf-hours" class="qf-in" form="qf-noform">
-                        <option value="">Select...</option>
-                        ${renderSelectOptions(['5-10 hours', '10-20 hours', '20+ hours (full-time)'], state.hours)}
-                    </select>
-                    <div class="qf-err" id="qf-hours-err" style="display:none">This field is required.</div>
-                </div>
-                <div>
                     <label class="qf-lab" for="qf-area">RESEARCH AREA OR TOPIC OF INTEREST (OPTIONAL)</label>
                     <textarea id="qf-area" class="qf-in" form="qf-noform" placeholder="E.g. Cancer genomics, RNA biology, antimicrobial resistance, specific organisms...">${escapeHtml(state.researchArea)}</textarea>
                 </div>
@@ -835,6 +958,40 @@ const PAYMENT_INTL_FEE_TEXT = "";
 
         const todayStr = getTodayString();
 
+        const showMeeting = Boolean(MEETING_BLOCK_FOR[state.need]);
+        const meetingBlockHtml = showMeeting ? `
+            <div class="qf-sec">When can we talk?</div>
+
+            <div class="qf-row">
+                <div>
+                    <label class="qf-lab" for="qf-date">PREFERRED DATE${reqStar}</label>
+                    <input type="date" id="qf-date" class="qf-in" min="${todayStr}" form="qf-noform" value="${escapeHtml(state.prefDate)}">
+                    <div class="qf-err" id="qf-date-err" style="display:none">This field is required.</div>
+                </div>
+                <div>
+                    <label class="qf-lab" for="qf-date-alt">ALTERNATIVE DATE</label>
+                    <input type="date" id="qf-date-alt" class="qf-in" min="${todayStr}" form="qf-noform" value="${escapeHtml(state.altDate)}">
+                </div>
+            </div>
+
+            <div>
+                <label class="qf-lab" for="qf-time">PREFERRED TIME${reqStar}</label>
+                <select id="qf-time" class="qf-in" form="qf-noform">
+                    <option value="">Select...</option>
+                    ${renderSelectOptions([
+                        'Morning, 9 am to 12 pm IST',
+                        'Afternoon, 12 pm to 4 pm IST',
+                        'Evening, 4 pm to 8 pm IST'
+                    ], state.prefTime)}
+                </select>
+                <div class="qf-err" id="qf-time-err" style="display:none">This field is required.</div>
+            </div>
+
+            <div class="qf-tz">
+                Your time zone: ${escapeHtml(detectedTimeZone)} (detected). Times above are in India time (IST). We will confirm your call by email.
+            </div>
+        ` : '';
+
         return `
             <h2 class="qf-h" tabindex="-1">Your details</h2>
             <p class="qf-sub">${escapeHtml(cfg.name)}</p>
@@ -867,36 +1024,7 @@ const PAYMENT_INTL_FEE_TEXT = "";
 
             ${customFieldsHtml}
 
-            <div class="qf-sec">When can we talk?</div>
-
-            <div class="qf-row">
-                <div>
-                    <label class="qf-lab" for="qf-date">PREFERRED DATE${reqStar}</label>
-                    <input type="date" id="qf-date" class="qf-in" min="${todayStr}" form="qf-noform" value="${escapeHtml(state.prefDate)}">
-                    <div class="qf-err" id="qf-date-err" style="display:none">This field is required.</div>
-                </div>
-                <div>
-                    <label class="qf-lab" for="qf-date-alt">ALTERNATIVE DATE</label>
-                    <input type="date" id="qf-date-alt" class="qf-in" min="${todayStr}" form="qf-noform" value="${escapeHtml(state.altDate)}">
-                </div>
-            </div>
-
-            <div>
-                <label class="qf-lab" for="qf-time">PREFERRED TIME${reqStar}</label>
-                <select id="qf-time" class="qf-in" form="qf-noform">
-                    <option value="">Select...</option>
-                    ${renderSelectOptions([
-                        'Morning, 9 am to 12 pm IST',
-                        'Afternoon, 12 pm to 4 pm IST',
-                        'Evening, 4 pm to 8 pm IST'
-                    ], state.prefTime)}
-                </select>
-                <div class="qf-err" id="qf-time-err" style="display:none">This field is required.</div>
-            </div>
-
-            <div class="qf-tz">
-                Your time zone: ${escapeHtml(detectedTimeZone)} (detected). Times above are in India time (IST). We will confirm your call by email.
-            </div>
+            ${meetingBlockHtml}
 
             <label class="qf-check" for="qf-consent">
                 <input type="checkbox" id="qf-consent" form="qf-noform" ${state.consent ? 'checked' : ''}>
@@ -927,8 +1055,8 @@ const PAYMENT_INTL_FEE_TEXT = "";
             .replace(/"/g, '&quot;');
     }
 
-    function updateStep2WorkshopState(container) {
-        if (state.need !== 'workshop') return;
+    function updateStep2State(container) {
+        if (!['workshop', 'training', 'research-training'].includes(state.need)) return;
 
         const noteEl = container.querySelector('#qf-country-note');
         if (noteEl) {
@@ -942,14 +1070,25 @@ const PAYMENT_INTL_FEE_TEXT = "";
             }
         }
 
-        const feeBox = container.querySelector('#qf-workshop-fee-box');
+        const feeBox = container.querySelector('#qf-step2-fee-box');
         if (feeBox) {
-            feeBox.outerHTML = renderWorkshopFeeBox();
+            feeBox.outerHTML = renderFeeBox();
+        }
+
+        const unavailMsg = container.querySelector('#qf-unavail-msg');
+        if (unavailMsg) {
+            unavailMsg.outerHTML = renderUnavailMessage();
+        }
+
+        const refundLine = container.querySelector('#qf-refund-line');
+        if (refundLine) {
+            refundLine.outerHTML = renderRefundLine();
         }
 
         const btnStep2 = container.querySelector('#qf-btn-step2');
         if (btnStep2) {
-            btnStep2.textContent = isWorkshopPaymentPath() ? 'Continue to payment' : 'Continue';
+            btnStep2.textContent = getStep2PrimaryButtonText();
+            btnStep2.disabled = (getRoute() === 'UNAVAILABLE');
         }
 
         const stepsEl = container.querySelector('.qf-steps');
@@ -995,7 +1134,7 @@ const PAYMENT_INTL_FEE_TEXT = "";
             countrySel.addEventListener('change', () => {
                 state.country = countrySel.value;
                 hideError('qf-country-err', countrySel);
-                updateStep2WorkshopState(container);
+                updateStep2State(container);
             });
         }
 
@@ -1005,7 +1144,17 @@ const PAYMENT_INTL_FEE_TEXT = "";
             workshopSel.addEventListener('change', () => {
                 state.workshop = workshopSel.value;
                 hideError('qf-workshop-err', workshopSel);
-                updateStep2WorkshopState(container);
+                updateStep2State(container);
+            });
+        }
+
+        // Step 2 programme select change listener
+        const progSel = container.querySelector('#qf-programme-sel');
+        if (progSel) {
+            progSel.addEventListener('change', () => {
+                state.programme = progSel.value;
+                hideError('qf-programme-err', progSel);
+                updateStep2State(container);
             });
         }
 
@@ -1015,19 +1164,19 @@ const PAYMENT_INTL_FEE_TEXT = "";
             btnStep2.addEventListener('click', () => {
                 let hasErr = false;
 
-                if (state.need === 'workshop') {
-                    if (isPaymentActive()) {
-                        const cSel = container.querySelector('#qf-country');
-                        if (!cSel || !cSel.value) {
-                            showError('qf-country-err', cSel);
-                            hasErr = true;
-                            if (cSel) cSel.focus();
-                        } else {
-                            state.country = cSel.value;
-                            hideError('qf-country-err', cSel);
-                        }
+                const cSel = container.querySelector('#qf-country');
+                if (cSel) {
+                    if (!cSel.value) {
+                        showError('qf-country-err', cSel);
+                        hasErr = true;
+                        cSel.focus();
+                    } else {
+                        state.country = cSel.value;
+                        hideError('qf-country-err', cSel);
                     }
+                }
 
+                if (state.need === 'workshop') {
                     const sel = container.querySelector('#qf-workshop-sel');
                     if (!sel || !sel.value) {
                         showError('qf-workshop-err', sel);
@@ -1036,6 +1185,16 @@ const PAYMENT_INTL_FEE_TEXT = "";
                     } else {
                         state.workshop = sel.value;
                         hideError('qf-workshop-err', sel);
+                    }
+                } else if (state.need === 'training') {
+                    const pSel = container.querySelector('#qf-programme-sel');
+                    if (!pSel || !pSel.value) {
+                        showError('qf-programme-err', pSel);
+                        if (!hasErr && pSel) pSel.focus();
+                        hasErr = true;
+                    } else {
+                        state.programme = pSel.value;
+                        hideError('qf-programme-err', pSel);
                     }
                 }
 
@@ -1050,50 +1209,51 @@ const PAYMENT_INTL_FEE_TEXT = "";
 
                 if (hasErr) return;
 
-                if (state.need === 'workshop' && isPaymentActive()) {
+                const route = getRoute();
+                const entry = getPayEntry();
+                if (route === 'UNAVAILABLE') return;
+
+                let chosenLabel = '';
+                if (state.need === 'workshop') {
                     const sel = container.querySelector('#qf-workshop-sel');
-                    let chosenLabel = '';
                     if (sel && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex] && sel.value) {
                         chosenLabel = sel.options[sel.selectedIndex].text;
                     } else if (state.workshop) {
                         chosenLabel = getWorkshopLabel(state.workshop);
                     }
-
-                    // 2a. India: Razorpay
-                    if (state.country === 'IN') {
-                        let targetUrl = PAYMENT_URL;
-                        if (PAYMENT_WORKSHOP_PARAM) {
-                            const param = encodeURIComponent(PAYMENT_WORKSHOP_PARAM);
-                            const val = encodeURIComponent(chosenLabel);
-                            const joiner = targetUrl.includes('?') ? '&' : '?';
-                            targetUrl = `${targetUrl}${joiner}${param}=${val}`;
-                        }
-                        window.location.href = targetUrl;
-                        return;
-                    }
-
-                    // 2b. Another country with PayGlocal link
-                    const intlUrl = getWorkshopIntlUrl(chosenLabel);
-                    if (intlUrl) {
-                        let targetUrl = intlUrl;
-                        if (PAYMENT_INTL_WORKSHOP_PARAM) {
-                            const param = encodeURIComponent(PAYMENT_INTL_WORKSHOP_PARAM);
-                            const val = encodeURIComponent(chosenLabel);
-                            const joiner = targetUrl.includes('?') ? '&' : '?';
-                            targetUrl = `${targetUrl}${joiner}${param}=${val}`;
-                        }
-                        window.location.href = targetUrl;
-                        return;
-                    }
-
-                    // 2c. Another country and no PayGlocal link: enquiry details on Step 3
-                    state.step = 3;
-                    render(container);
-                    return;
+                } else if (state.need === 'training') {
+                    const pObj = getProgrammeObj(state.programme);
+                    chosenLabel = pObj ? pObj.label : state.programme;
+                } else if (state.need === 'research-training') {
+                    chosenLabel = 'Research Internship/Training';
                 }
 
-                state.step = 3;
-                render(container);
+                if (route === 'PAY' && entry) {
+                    const payUrl = getIndiaPayUrl(entry);
+                    if (isHttps(payUrl)) {
+                        let targetUrl = payUrl;
+                        if (entry.param && chosenLabel) {
+                            const param = encodeURIComponent(entry.param);
+                            const val = encodeURIComponent(chosenLabel);
+                            const joiner = targetUrl.includes('?') ? '&' : '?';
+                            targetUrl = `${targetUrl}${joiner}${param}=${val}`;
+                        }
+                        window.location.href = targetUrl;
+                        return;
+                    }
+                }
+
+                if (route === 'PAY-INTL' && entry && isHttps(entry.intlUrl)) {
+                    let targetUrl = entry.intlUrl;
+                    if (entry.intlParam && chosenLabel) {
+                        const param = encodeURIComponent(entry.intlParam);
+                        const val = encodeURIComponent(chosenLabel);
+                        const joiner = targetUrl.includes('?') ? '&' : '?';
+                        targetUrl = `${targetUrl}${joiner}${param}=${val}`;
+                    }
+                    window.location.href = targetUrl;
+                    return;
+                }
             });
         }
 
@@ -1142,6 +1302,8 @@ const PAYMENT_INTL_FEE_TEXT = "";
         if (cSel) state.country = cSel.value;
         const sel = container.querySelector('#qf-workshop-sel');
         if (sel) state.workshop = sel.value;
+        const pSel = container.querySelector('#qf-programme-sel');
+        if (pSel) state.programme = pSel.value;
         const chk = container.querySelector('#qf-fee-agree');
         if (chk) state.feeAgree = chk.checked;
     }
@@ -1157,7 +1319,6 @@ const PAYMENT_INTL_FEE_TEXT = "";
         state.org = getVal('qf-org');
         state.level = getVal('qf-level');
         state.programming = getVal('qf-prog');
-        state.hours = getVal('qf-hours');
         state.dataType = getVal('qf-datatype');
         state.samples = getVal('qf-samples');
         state.organism = getVal('qf-organism');
@@ -1222,7 +1383,6 @@ const PAYMENT_INTL_FEE_TEXT = "";
         } else if (state.need === 'research-training') {
             mark('qf-level', 'qf-level-err', state.level.length > 0);
             mark('qf-prog', 'qf-prog-err', state.programming.length > 0);
-            mark('qf-hours', 'qf-hours-err', state.hours.length > 0);
         } else if (state.need === 'data-analysis') {
             mark('qf-datatype', 'qf-datatype-err', state.dataType.length > 0);
             const num = parseInt(state.samples, 10);
@@ -1234,8 +1394,8 @@ const PAYMENT_INTL_FEE_TEXT = "";
             mark('qf-help', 'qf-help-err', state.otherHelp.trim().length > 0);
         }
 
-        // Meeting fields: required for non-other
-        if (state.need !== 'other') {
+        // Meeting fields: only validated when MEETING_BLOCK_FOR[state.need] is true (and required for non-other)
+        if (MEETING_BLOCK_FOR[state.need] && state.need !== 'other') {
             mark('qf-date', 'qf-date-err', state.prefDate.length > 0);
             mark('qf-time', 'qf-time-err', state.prefTime.length > 0);
         }
@@ -1331,9 +1491,12 @@ const PAYMENT_INTL_FEE_TEXT = "";
         if (state.need === 'workshop' && state.workshop) {
             lines.push(`Selected workshop: ${state.workshop}`);
         }
+        if (state.need === 'training' && state.programme) {
+            const pObj = getProgrammeObj(state.programme);
+            lines.push(`Programme: ${pObj ? pObj.label : state.programme}`);
+        }
         if (state.level) lines.push(`Current level: ${state.level}`);
         if (state.programming) lines.push(`Programming experience: ${state.programming}`);
-        if (state.hours) lines.push(`Hours per week: ${state.hours}`);
         if (state.dataType) lines.push(`Data type: ${state.dataType}`);
         if (state.samples) lines.push(`Number of samples: ${state.samples}`);
         if (state.organism) lines.push(`Organism: ${state.organism}`);
@@ -1360,10 +1523,12 @@ const PAYMENT_INTL_FEE_TEXT = "";
             lines.push(`Fee understood: Yes, confirmed by the visitor`);
         }
 
-        if (state.prefDate) lines.push(`Preferred date: ${state.prefDate}`);
-        if (state.altDate) lines.push(`Alternative date: ${state.altDate}`);
-        if (state.prefTime) lines.push(`Preferred time: ${state.prefTime}`);
-        if (detectedTimeZone) lines.push(`Visitor time zone: ${detectedTimeZone}`);
+        if (MEETING_BLOCK_FOR[state.need]) {
+            if (state.prefDate) lines.push(`Preferred date: ${state.prefDate}`);
+            if (state.altDate) lines.push(`Alternative date: ${state.altDate}`);
+            if (state.prefTime) lines.push(`Preferred time: ${state.prefTime}`);
+            if (detectedTimeZone) lines.push(`Visitor time zone: ${detectedTimeZone}`);
+        }
 
         if (legacyMessage) {
             legacyMessage.value = lines.join('\n');
