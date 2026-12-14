@@ -33,8 +33,8 @@
 <link href="/site.webmanifest" rel="manifest"/>
 <meta content="same-origin" name="view-transition"/>
 <link as="font" crossorigin="" href="fonts/inter-latin-400-normal.woff2" rel="preload" type="font/woff2"/>
-<link href="style.css?v=20261119" rel="stylesheet"/>
-<link href="pages.css?v=20261119" rel="stylesheet"/>
+<link href="style.css?v=20261214" rel="stylesheet"/>
+<link href="pages.css?v=20261214" rel="stylesheet"/>
 <link as="image" href="bg/inner-desktop.webp" media="(min-width: 901px)" rel="preload"/>
 <link as="image" href="bg/inner-mobile.webp" media="(max-width: 900px)" rel="preload"/>
 <!-- Structured Data: Organization, Breadcrumbs -->
@@ -53,7 +53,10 @@
       "url": "https://www.xenoibiotech.com/",
       "logo": "https://www.xenoibiotech.com/xenoi-logo.png",
       "description": "Bioinformatics company in Punjab, India offering NGS data analysis services and online bioinformatics workshops and internships.",
-      "email": "explore@xenoibiotech.com",
+      "contactPoint": [
+        {"@type": "ContactPoint", "contactType": "customer service", "email": "explore@xenoibiotech.com"},
+        {"@type": "ContactPoint", "contactType": "sales", "email": "services@xenoibiotech.com"}
+      ],
       "areaServed": "India",
       "address": {
         "@type": "PostalAddress",
@@ -259,6 +262,7 @@
 <div class="cta-band-content">
 <h3>Empower your students with computational bioinformatics skills</h3>
 <p>Partner with Xenoi Biotech to organize expert seminars, technical workshops, and accredited student internships.</p>
+<p>For sequencing, pipeline development or data analysis projects, write to&nbsp;<a class="inline-link" href="mailto:services@xenoibiotech.com?subject=Services%20enquiry">services@xenoibiotech.com</a>.</p>
 </div>
 <div class="cta-band-action">
 <a class="btn btn-light" href="quote.html?service=college">
@@ -302,7 +306,8 @@
 </div>
 <div class="footer-col footer-col-contact">
 <p class="footer-heading">CONTACT</p>
-<a class="footer-email" href="mailto:explore@xenoibiotech.com">explore@xenoibiotech.com</a>
+<p class="xb-contact-line"><span>Learn with us:</span> <a href="mailto:explore@xenoibiotech.com?subject=Training%20enquiry" class="footer-email">explore@xenoibiotech.com</a></p>
+<p class="xb-contact-line"><span>Work with us:</span> <a href="mailto:services@xenoibiotech.com?subject=Services%20enquiry" class="footer-email">services@xenoibiotech.com</a></p>
 <p class="footer-muted-text">Customized research and training solutions tailored to your needs</p>
 <div class="footer-cta-wrap">
 <a class="btn btn-light btn-sm" href="quote.html">Request a quote</a>

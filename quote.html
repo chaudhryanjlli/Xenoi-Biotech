@@ -37,8 +37,8 @@
 
     <meta name="view-transition" content="same-origin">
     <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261119">
-    <link rel="stylesheet" href="pages.css?v=20261207">
+    <link rel="stylesheet" href="style.css?v=20261214">
+    <link rel="stylesheet" href="pages.css?v=20261214">
     <link rel="preload" as="image" href="bg/inner-desktop.webp" media="(min-width: 901px)">
     <link rel="preload" as="image" href="bg/inner-mobile.webp" media="(max-width: 900px)">
 
@@ -76,7 +76,10 @@
           "url": "https://www.xenoibiotech.com/",
           "logo": "https://www.xenoibiotech.com/xenoi-logo.png",
           "description": "Bioinformatics company in Punjab, India offering NGS data analysis services and online bioinformatics workshops and internships.",
-          "email": "explore@xenoibiotech.com",
+          "contactPoint": [
+            {"@type": "ContactPoint", "contactType": "customer service", "email": "explore@xenoibiotech.com"},
+            {"@type": "ContactPoint", "contactType": "sales", "email": "services@xenoibiotech.com"}
+          ],
           "areaServed": "India",
           "knowsAbout": [
             "NGS data analysis",
@@ -173,7 +176,11 @@
         <div class="quote-layout">
             <div class="info-card">
                 <div class="quote-contact-direct">
-                    <p style="margin: 0 0 6px 0;">Prefer email? <a href="mailto:explore@xenoibiotech.com">explore@xenoibiotech.com</a></p>
+                    <p style="margin: 0 0 10px 0; font-weight: 600; color: #ffffff;">Prefer email?</p>
+                    <p style="margin: 0 0 2px 0;">Learn with us: <a href="mailto:explore@xenoibiotech.com?subject=Training%20enquiry">explore@xenoibiotech.com</a></p>
+                    <p style="margin: 0 0 12px 0; font-size: 0.85rem; color: rgba(255,255,255,0.6);">Internships, workshops and the&nbsp;Research&nbsp;Track</p>
+                    <p style="margin: 0 0 2px 0;">Work with us: <a href="mailto:services@xenoibiotech.com?subject=Services%20enquiry&amp;body=Hello%20Xenoi%20Biotech%2C%0D%0A%0D%0AService%20needed%3A%20(sequencing%20%2F%20pipeline%20development%20%2F%20data%20analysis)%0D%0ASample%20or%20data%20type%3A%0D%0ANumber%20of%20samples%20or%20data%20size%3A%0D%0AWhat%20you%20need%20back%3A%0D%0ATimeline%3A%0D%0AOrganisation%3A%0D%0A">services@xenoibiotech.com</a></p>
+                    <p style="margin: 0 0 14px 0; font-size: 0.85rem; color: rgba(255,255,255,0.6);">Sequencing, pipelines and data&nbsp;analysis</p>
                     <p style="margin: 0 0 16px 0; color: rgba(255,255,255,0.7);">We will reply to your enquiry by email.</p>
                     <p style="margin: 0; font-size: 0.88rem; color: rgba(255,255,255,0.6); line-height: 1.6;">
                         Explore our specialized <a href="genomics.html" class="inline-link">NGS genomics services</a>, review <a href="services.html" class="inline-link">bioinformatics pipeline consulting</a>, or explore upcoming <a href="workshops.html" class="inline-link">workshops</a> and student <a href="internships.html" class="inline-link">internships</a>.
@@ -342,7 +349,8 @@
 
                 <div class="footer-col footer-col-contact">
                     <p class="footer-heading">CONTACT</p>
-                    <a href="mailto:explore@xenoibiotech.com" class="footer-email">explore@xenoibiotech.com</a>
+                    <p class="xb-contact-line"><span>Learn with us:</span> <a href="mailto:explore@xenoibiotech.com?subject=Training%20enquiry" class="footer-email">explore@xenoibiotech.com</a></p>
+                    <p class="xb-contact-line"><span>Work with us:</span> <a href="mailto:services@xenoibiotech.com?subject=Services%20enquiry" class="footer-email">services@xenoibiotech.com</a></p>
                     <p class="footer-muted-text">Customized research and training solutions tailored to your needs</p>
                     <div class="footer-cta-wrap">
                         <a href="quote.html" class="btn btn-light btn-sm">Request a quote</a>

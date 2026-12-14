@@ -3508,3 +3508,9 @@ body.inner .px-btn-sm .btn-icon {
 .enquiry-note {
   text-wrap: pretty;
 }
+.xb-contact-line { margin: 0 0 6px; font-size: 0.9rem; line-height: 1.5; }
+.xb-contact-line span { opacity: .8; margin-right: 4px; color: rgba(255, 255, 255, 0.75); }
+.xb-contact-line .footer-email { margin-bottom: 0; }
+.xb-contact-line + .footer-muted-text { margin-top: 10px; }
+.xb-help { font-size: 14px; margin-top: 10px; opacity: .85; }
+.xb-help a { overflow-wrap: anywhere; color: var(--accent-cyan, #20e6cb); }
